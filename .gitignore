@@ -11,3 +11,7 @@ package-lock.json.bak
 *.apk
 .gradle/
 local.properties
+.env
+.env.*
+!.env.example
+server/data/

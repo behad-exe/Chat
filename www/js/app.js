@@ -247,20 +247,7 @@
         );
         setStat("kick-followers", Number(d.followers_count || 0));
       })
-      .catch(function () {
-        fetch("/api/stats/kick?slug=" + encodeURIComponent(slug), {
-          cache: "no-store",
-        })
-          .then(function (r) {
-            return r.json();
-          })
-          .then(function (d) {
-            if (!d || d.error) return;
-            setStat("kick-viewers", d.viewers);
-            setStat("kick-followers", d.followers);
-          })
-          .catch(function () {});
-      });
+      .catch(function () {});
   }
 
   function refreshTwitchStats(channel) {
@@ -293,20 +280,7 @@
           user.stream ? Number(user.stream.viewersCount || 0) : 0
         );
       })
-      .catch(function () {
-        fetch("/api/stats/twitch?channel=" + encodeURIComponent(channel), {
-          cache: "no-store",
-        })
-          .then(function (r) {
-            return r.json();
-          })
-          .then(function (d) {
-            if (!d || d.error) return;
-            setStat("twitch-viewers", d.viewers);
-            setStat("twitch-followers", d.followers);
-          })
-          .catch(function () {});
-      });
+      .catch(function () {});
   }
 
   function refreshStats() {
