@@ -24,13 +24,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Sync docs from www
+        run: |
+          rm -rf docs
+          mkdir -p docs
+          cp -a www/. docs/
+          touch docs/.nojekyll
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: www
+          path: docs
 
       - name: Deploy
         id: deployment

@@ -1,0 +1,272 @@
+(function () {
+  "use strict";
+
+  var cfg = window.TCHAT_CONFIG || {};
+  var frameKick = document.getElementById("frame-kick");
+  var frameTwitch = document.getElementById("frame-twitch");
+  var twitchChatPane = document.getElementById("twitch-chat-pane");
+  var feedTwitch = document.getElementById("feed-twitch");
+  var emptyTwitch = document.getElementById("empty-twitch");
+  var statusTwitch = document.getElementById("status-twitch");
+  var modeLabel = document.getElementById("mode-label");
+  var btnCycle = document.getElementById("btn-cycle-mode");
+
+  var twitchClient = null;
+  var messages = [];
+  var seen = Object.create(null);
+  var stickBottom = true;
+  /** "chat" | "stream" */
+  var mode = "chat";
+
+  function popoutUrl(platform) {
+    var entry = cfg[platform];
+    return entry && entry.popoutUrl ? entry.popoutUrl : "";
+  }
+
+  function pageParents() {
+    var host = window.location.hostname || "localhost";
+    if (!host || host === "null") host = "localhost";
+    var parents = [host];
+    if (host === "localhost" || host === "127.0.0.1") {
+      parents.push("localhost", "127.0.0.1");
+    }
+    return parents.filter(function (p, i, a) {
+      return a.indexOf(p) === i;
+    });
+  }
+
+  function kickChatUrl() {
+    return popoutUrl("kick");
+  }
+
+  function kickStreamUrl() {
+    return (
+      (cfg.kick && cfg.kick.playerUrl) ||
+      "https://player.kick.com/" +
+        encodeURIComponent((cfg.kick && cfg.kick.slug) || "g-ppy") +
+        "?autoplay=true"
+    );
+  }
+
+  function twitchStreamUrl() {
+    var channel = (cfg.twitch && cfg.twitch.channel) || "g_ppy1";
+    var qs = pageParents()
+      .map(function (p) {
+        return "parent=" + encodeURIComponent(p);
+      })
+      .join("&");
+    return (
+      "https://player.twitch.tv/?channel=" +
+      encodeURIComponent(channel) +
+      "&" +
+      qs +
+      "&autoplay=true"
+    );
+  }
+
+  function applyMode() {
+    var isStream = mode === "stream";
+
+    if (modeLabel) {
+      modeLabel.textContent = isStream ? "Directo" : "Chat";
+    }
+
+    if (frameKick) {
+      frameKick.src = isStream ? kickStreamUrl() : kickChatUrl();
+      frameKick.title = isStream ? "Kick directo" : "Kick chat";
+    }
+
+    if (isStream) {
+      if (twitchChatPane) twitchChatPane.hidden = true;
+      if (frameTwitch) {
+        frameTwitch.hidden = false;
+        frameTwitch.src = twitchStreamUrl();
+      }
+      if (statusTwitch) statusTwitch.hidden = true;
+    } else {
+      if (frameTwitch) {
+        frameTwitch.hidden = true;
+        frameTwitch.removeAttribute("src");
+      }
+      if (twitchChatPane) twitchChatPane.hidden = false;
+      if (statusTwitch) statusTwitch.hidden = false;
+    }
+  }
+
+  function cycleMode() {
+    mode = mode === "chat" ? "stream" : "chat";
+    applyMode();
+  }
+
+  function openExternal(url) {
+    if (!url) return;
+    if (window.cordova && window.cordova.InAppBrowser) {
+      window.cordova.InAppBrowser.open(url, "_blank", "location=yes");
+      return;
+    }
+    var win = window.open(url, "_blank", "noopener,noreferrer");
+    if (!win) window.location.href = url;
+  }
+
+  function statusLabel(status) {
+    switch (status) {
+      case "connected":
+        return "en vivo";
+      case "connecting":
+        return "conectando…";
+      case "reconnecting":
+        return "reconectando…";
+      case "error":
+        return "error";
+      case "disconnected":
+        return "desconectado";
+      default:
+        return status || "—";
+    }
+  }
+
+  function setTwitchStatus(status) {
+    if (!statusTwitch) return;
+    statusTwitch.dataset.state = status;
+    var el = statusTwitch.querySelector(".status-text");
+    if (el) el.textContent = statusLabel(status);
+    if (emptyTwitch && messages.length === 0) {
+      emptyTwitch.hidden = false;
+      if (status === "connected") {
+        emptyTwitch.textContent = "Esperando mensajes nuevos…";
+      } else if (status === "error") {
+        emptyTwitch.textContent = "Error de conexión. Reintentando…";
+      } else {
+        emptyTwitch.textContent = "Conectando chat en vivo…";
+      }
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatTime(ts) {
+    return new Date(ts).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+  }
+
+  function renderMessage(msg) {
+    var row = document.createElement("article");
+    row.className = "msg";
+    row.dataset.id = msg.id;
+    row.innerHTML =
+      '<header class="msg__meta">' +
+      '<span class="msg__user" style="color:' +
+      escapeHtml(msg.color) +
+      '">' +
+      escapeHtml(msg.user) +
+      "</span>" +
+      '<time class="msg__time">' +
+      formatTime(msg.ts) +
+      "</time></header>" +
+      '<p class="msg__text">' +
+      escapeHtml(msg.text) +
+      "</p>";
+    return row;
+  }
+
+  function onTwitchMessage(msg) {
+    if (!msg || !msg.id || seen[msg.id]) return;
+    seen[msg.id] = true;
+    messages.push(msg);
+    if (feedTwitch) feedTwitch.appendChild(renderMessage(msg));
+    if (emptyTwitch) emptyTwitch.hidden = true;
+
+    var max = cfg.maxMessages || 250;
+    while (messages.length > max) {
+      var old = messages.shift();
+      delete seen[old.id];
+      var node =
+        feedTwitch &&
+        feedTwitch.querySelector('[data-id="' + CSS.escape(old.id) + '"]');
+      if (node) node.remove();
+    }
+
+    if (stickBottom && feedTwitch) {
+      feedTwitch.scrollTop = feedTwitch.scrollHeight;
+    }
+  }
+
+  function startTwitch() {
+    if (!window.TwitchChat) {
+      setTwitchStatus("error");
+      return;
+    }
+    if (twitchClient) twitchClient.disconnect();
+    twitchClient = new TwitchChat({
+      channel: (cfg.twitch && cfg.twitch.channel) || "g_ppy1",
+      url: cfg.twitch && cfg.twitch.ircUrl,
+      onMessage: onTwitchMessage,
+      onStatus: setTwitchStatus,
+    });
+    twitchClient.connect();
+  }
+
+  function boot() {
+    applyMode();
+
+    if (btnCycle) {
+      btnCycle.addEventListener("click", function (e) {
+        e.preventDefault();
+        cycleMode();
+      });
+    }
+
+    var openKick = document.getElementById("open-kick");
+    var openTwitch = document.getElementById("open-twitch");
+    if (openKick) {
+      openKick.addEventListener("click", function (e) {
+        e.preventDefault();
+        openExternal(popoutUrl("kick"));
+      });
+    }
+    if (openTwitch) {
+      openTwitch.addEventListener("click", function (e) {
+        e.preventDefault();
+        openExternal(popoutUrl("twitch"));
+      });
+    }
+
+    if (feedTwitch) {
+      feedTwitch.addEventListener("scroll", function () {
+        stickBottom =
+          feedTwitch.scrollHeight -
+            feedTwitch.scrollTop -
+            feedTwitch.clientHeight <
+          80;
+      });
+    }
+
+    startTwitch();
+
+    document.addEventListener(
+      "resume",
+      function () {
+        applyMode();
+        startTwitch();
+      },
+      false
+    );
+  }
+
+  if (window.cordova) {
+    document.addEventListener("deviceready", boot, false);
+  } else if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
