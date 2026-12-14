@@ -41,6 +41,16 @@
         <section class="panel panel--kick">
           <div class="panel__bar">
             <span class="panel__label panel__label--kick">Kick</span>
+            <div class="panel__stats" aria-label="Stats Kick">
+              <span class="stat" title="Espectadores">
+                <svg class="stat__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+                <span id="kick-viewers">—</span>
+              </span>
+              <span class="stat" title="Seguidores">
+                <svg class="stat__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                <span id="kick-followers">—</span>
+              </span>
+            </div>
             <button type="button" class="panel__open" id="open-kick">Abrir</button>
           </div>
           <div class="panel__frame-wrap">
@@ -57,6 +67,16 @@
         <section class="panel panel--twitch">
           <div class="panel__bar">
             <span class="panel__label panel__label--twitch">Twitch</span>
+            <div class="panel__stats" aria-label="Stats Twitch">
+              <span class="stat" title="Espectadores">
+                <svg class="stat__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+                <span id="twitch-viewers">—</span>
+              </span>
+              <span class="stat" title="Seguidores">
+                <svg class="stat__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                <span id="twitch-followers">—</span>
+              </span>
+            </div>
             <span id="status-twitch" class="panel__status" data-state="connecting">
               <span class="status-text">conectando…</span>
             </span>

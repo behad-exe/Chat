@@ -146,6 +146,37 @@ body {
   margin-left: auto;
 }
 
+.panel__stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 4px;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-dim);
+}
+
+.stat__icon {
+  width: 14px;
+  height: 14px;
+  opacity: 0.85;
+}
+
+.panel--kick .stat {
+  color: var(--kick-label);
+}
+
+.panel--twitch .stat {
+  color: var(--twitch-label);
+}
+
 .panel__status {
   font-size: 0.68rem;
   color: var(--ink-mute);

@@ -215,6 +215,50 @@
     twitchClient.connect();
   }
 
+  function formatCount(n) {
+    if (n == null || isNaN(n)) return "—";
+    n = Number(n);
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (n >= 10000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+    return String(n);
+  }
+
+  function setStat(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = formatCount(value);
+  }
+
+  function refreshStats() {
+    var kickSlug = (cfg.kick && (cfg.kick.slug || cfg.kick.label)) || "g-ppy";
+    var twitchCh = (cfg.twitch && cfg.twitch.channel) || "g_ppy1";
+
+    fetch("/api/stats/kick?slug=" + encodeURIComponent(kickSlug), {
+      cache: "no-store",
+    })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (d) {
+        if (!d || d.error) return;
+        setStat("kick-viewers", d.viewers);
+        setStat("kick-followers", d.followers);
+      })
+      .catch(function () {});
+
+    fetch("/api/stats/twitch?channel=" + encodeURIComponent(twitchCh), {
+      cache: "no-store",
+    })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (d) {
+        if (!d || d.error) return;
+        setStat("twitch-viewers", d.viewers);
+        setStat("twitch-followers", d.followers);
+      })
+      .catch(function () {});
+  }
+
   function boot() {
     applyMode();
 
@@ -251,12 +295,15 @@
     }
 
     startTwitch();
+    refreshStats();
+    window.setInterval(refreshStats, 10000);
 
     document.addEventListener(
       "resume",
       function () {
         applyMode();
         startTwitch();
+        refreshStats();
       },
       false
     );
