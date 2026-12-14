@@ -3,18 +3,99 @@
 
   var cfg = window.TCHAT_CONFIG || {};
   var frameKick = document.getElementById("frame-kick");
+  var frameTwitch = document.getElementById("frame-twitch");
+  var twitchChatPane = document.getElementById("twitch-chat-pane");
   var feedTwitch = document.getElementById("feed-twitch");
   var emptyTwitch = document.getElementById("empty-twitch");
   var statusTwitch = document.getElementById("status-twitch");
+  var modeLabel = document.getElementById("mode-label");
+  var btnCycle = document.getElementById("btn-cycle-mode");
 
   var twitchClient = null;
   var messages = [];
   var seen = Object.create(null);
   var stickBottom = true;
+  /** "chat" | "stream" */
+  var mode = "chat";
 
   function popoutUrl(platform) {
     var entry = cfg[platform];
     return entry && entry.popoutUrl ? entry.popoutUrl : "";
+  }
+
+  function pageParents() {
+    var host = window.location.hostname || "localhost";
+    if (!host || host === "null") host = "localhost";
+    var parents = [host];
+    if (host === "localhost" || host === "127.0.0.1") {
+      parents.push("localhost", "127.0.0.1");
+    }
+    return parents.filter(function (p, i, a) {
+      return a.indexOf(p) === i;
+    });
+  }
+
+  function kickChatUrl() {
+    return popoutUrl("kick");
+  }
+
+  function kickStreamUrl() {
+    return (
+      (cfg.kick && cfg.kick.playerUrl) ||
+      "https://player.kick.com/" +
+        encodeURIComponent((cfg.kick && cfg.kick.slug) || "g-ppy") +
+        "?autoplay=true"
+    );
+  }
+
+  function twitchStreamUrl() {
+    var channel = (cfg.twitch && cfg.twitch.channel) || "g_ppy1";
+    var qs = pageParents()
+      .map(function (p) {
+        return "parent=" + encodeURIComponent(p);
+      })
+      .join("&");
+    return (
+      "https://player.twitch.tv/?channel=" +
+      encodeURIComponent(channel) +
+      "&" +
+      qs +
+      "&autoplay=true"
+    );
+  }
+
+  function applyMode() {
+    var isStream = mode === "stream";
+
+    if (modeLabel) {
+      modeLabel.textContent = isStream ? "Directo" : "Chat";
+    }
+
+    if (frameKick) {
+      frameKick.src = isStream ? kickStreamUrl() : kickChatUrl();
+      frameKick.title = isStream ? "Kick directo" : "Kick chat";
+    }
+
+    if (isStream) {
+      if (twitchChatPane) twitchChatPane.hidden = true;
+      if (frameTwitch) {
+        frameTwitch.hidden = false;
+        frameTwitch.src = twitchStreamUrl();
+      }
+      if (statusTwitch) statusTwitch.hidden = true;
+    } else {
+      if (frameTwitch) {
+        frameTwitch.hidden = true;
+        frameTwitch.removeAttribute("src");
+      }
+      if (twitchChatPane) twitchChatPane.hidden = false;
+      if (statusTwitch) statusTwitch.hidden = false;
+    }
+  }
+
+  function cycleMode() {
+    mode = mode === "chat" ? "stream" : "chat";
+    applyMode();
   }
 
   function openExternal(url) {
@@ -135,7 +216,14 @@
   }
 
   function boot() {
-    if (frameKick) frameKick.src = popoutUrl("kick");
+    applyMode();
+
+    if (btnCycle) {
+      btnCycle.addEventListener("click", function (e) {
+        e.preventDefault();
+        cycleMode();
+      });
+    }
 
     var openKick = document.getElementById("open-kick");
     var openTwitch = document.getElementById("open-twitch");
@@ -167,7 +255,7 @@
     document.addEventListener(
       "resume",
       function () {
-        if (frameKick) frameKick.src = popoutUrl("kick");
+        applyMode();
         startTwitch();
       },
       false

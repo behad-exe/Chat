@@ -1,7 +1,10 @@
 window.TCHAT_CONFIG = {
   kick: {
     label: "Kick",
+    slug: "g-ppy",
     popoutUrl: "https://kick.com/popout/g-ppy/chat",
+    /** Local: player de directo */
+    playerUrl: "https://player.kick.com/g-ppy?autoplay=true",
   },
   twitch: {
     label: "Twitch",

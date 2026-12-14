@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: gap:; style-src * 'unsafe-inline'; img-src * data: blob: content:; connect-src * ws: wss: http: https:; frame-src * gap: https://kick.com https://*.kick.com; script-src * 'unsafe-inline' 'unsafe-eval';"
+      content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: gap:; style-src * 'unsafe-inline'; img-src * data: blob: content:; connect-src * ws: wss: http: https:; media-src *; frame-src * gap: https://kick.com https://*.kick.com https://player.kick.com https://www.twitch.tv https://*.twitch.tv https://player.twitch.tv; script-src * 'unsafe-inline' 'unsafe-eval';"
     />
     <meta
       name="viewport"
@@ -19,6 +19,24 @@
   </head>
   <body>
     <div class="app" id="app">
+      <div class="mode-bar">
+        <button
+          type="button"
+          class="stream__cycle"
+          id="btn-cycle-mode"
+          title="Chat / Directo"
+          aria-label="Rotar entre chat y directo"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 6V3L8 7l4 4V8c2.76 0 5 2.24 5 5a5 5 0 0 1-8.9 3.1L6.7 17.5A7 7 0 0 0 19 13c0-3.87-3.13-7-7-7zm-5 2.9L8.5 7.5A7 7 0 0 0 5 13c0 3.87 3.13 7 7 7v3l4-4-4-4v3a5 5 0 0 1-5-5c0-1.3.5-2.5 1.3-3.4z"
+            />
+          </svg>
+        </button>
+        <span class="mode-bar__label" id="mode-label">Chat</span>
+      </div>
+
       <main class="panels">
         <section class="panel panel--kick">
           <div class="panel__bar">
@@ -29,8 +47,9 @@
             <iframe
               id="frame-kick"
               class="panel__frame"
-              title="Kick chat"
-              allow="clipboard-write"
+              title="Kick"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowfullscreen
             ></iframe>
           </div>
         </section>
@@ -44,8 +63,18 @@
             <button type="button" class="panel__open" id="open-twitch">Abrir</button>
           </div>
           <div class="panel__frame-wrap panel__frame-wrap--live">
-            <div id="feed-twitch" class="feed feed--twitch" role="log" aria-live="polite"></div>
-            <p id="empty-twitch" class="empty">Conectando chat en vivo…</p>
+            <iframe
+              id="frame-twitch"
+              class="panel__frame"
+              title="Twitch directo"
+              hidden
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowfullscreen
+            ></iframe>
+            <div id="twitch-chat-pane" class="twitch-chat-pane">
+              <div id="feed-twitch" class="feed feed--twitch" role="log" aria-live="polite"></div>
+              <p id="empty-twitch" class="empty">Conectando chat en vivo…</p>
+            </div>
           </div>
         </section>
       </main>
