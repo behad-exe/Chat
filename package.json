@@ -1,0 +1,41 @@
+{
+  "name": "tchat",
+  "displayName": "Chat",
+  "version": "1.0.0",
+  "description": "Chat Kick + Twitch (GitHub Pages + Cordova)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server/dev-server.js",
+    "www": "node server/dev-server.js",
+    "browser": "npx cordova run browser",
+    "android": "npx cordova run android",
+    "prepare:cordova": "npx cordova prepare",
+    "prepare:browser": "npx cordova prepare browser",
+    "build:android": "npx cordova build android",
+    "build:browser": "npx cordova build browser"
+  },
+  "keywords": [
+    "cordova",
+    "kick",
+    "twitch",
+    "chat",
+    "popout"
+  ],
+  "author": "TChat",
+  "license": "MIT",
+  "devDependencies": {
+    "cordova": "^12.0.0",
+    "cordova-android": "^15.1.0",
+    "cordova-browser": "^7.0.0",
+    "cordova-plugin-whitelist": "^1.3.5"
+  },
+  "cordova": {
+    "platforms": [
+      "browser",
+      "android"
+    ],
+    "plugins": {
+      "cordova-plugin-whitelist": {}
+    }
+  }
+}

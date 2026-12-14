@@ -1,0 +1,13 @@
+node_modules/
+platforms/
+plugins/
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+www/cordova.js
+package-lock.json.bak
+*.apk
+.gradle/
+local.properties
